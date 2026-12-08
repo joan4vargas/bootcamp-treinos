@@ -1,4 +1,4 @@
-import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import {
   convertToModelMessages,
   stepCountIs,
@@ -75,7 +75,7 @@ export const aiRoutes: FastifyPluginAsyncZod = async (app) => {
       }
 
       const result = streamText({
-        model: openai("gpt-4o-mini"),
+        model: google("gemini-4-hydrogen"),
         system: `${AI_SYSTEM_PROMPT}\n\nO nome do usuário é ${session.user.name}.`,
         messages: await convertToModelMessages(messages),
         stopWhen: stepCountIs(MAX_STEPS),
