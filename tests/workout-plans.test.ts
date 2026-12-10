@@ -80,47 +80,47 @@ describe("workout plans", () => {
   });
 
   it("lista com filtro e paginação", async () => {
-    const activeA = await createPlan({
+    const inactiveA = await createPlan({
       app,
       cookie,
       payload: {
         ...defaultPlanPayload,
-        name: "Ativo A",
-        isActive: true,
-      },
-    });
-    const activeB = await createPlan({
-      app,
-      cookie,
-      payload: {
-        ...defaultPlanPayload,
-        name: "Ativo B",
-        isActive: true,
-      },
-    });
-    const inactive = await createPlan({
-      app,
-      cookie,
-      payload: {
-        ...defaultPlanPayload,
-        name: "Inativo",
+        name: "Inativo A",
         isActive: false,
+      },
+    });
+    const inactiveB = await createPlan({
+      app,
+      cookie,
+      payload: {
+        ...defaultPlanPayload,
+        name: "Inativo B",
+        isActive: false,
+      },
+    });
+    const active = await createPlan({
+      app,
+      cookie,
+      payload: {
+        ...defaultPlanPayload,
+        name: "Ativo",
+        isActive: true,
       },
     });
 
     const firstPage = await app.inject({
       method: "GET",
-      url: "/workout-plans?isActive=true&limit=1&offset=0",
+      url: "/workout-plans?isActive=false&limit=1&offset=0",
       headers: authHeaders(cookie),
     });
     const secondPage = await app.inject({
       method: "GET",
-      url: "/workout-plans?isActive=true&limit=1&offset=1",
+      url: "/workout-plans?isActive=false&limit=1&offset=1",
       headers: authHeaders(cookie),
     });
-    const inactivePage = await app.inject({
+    const activePage = await app.inject({
       method: "GET",
-      url: "/workout-plans?isActive=false",
+      url: "/workout-plans?isActive=true",
       headers: authHeaders(cookie),
     });
 
@@ -129,18 +129,18 @@ describe("workout plans", () => {
 
     const firstPagePlans = firstPage.json() as WorkoutPlanResponse[];
     const secondPagePlans = secondPage.json() as WorkoutPlanResponse[];
-    const inactivePlans = inactivePage.json() as WorkoutPlanResponse[];
+    const activePlans = activePage.json() as WorkoutPlanResponse[];
 
     expect(firstPagePlans).toHaveLength(1);
     expect(secondPagePlans).toHaveLength(1);
     expect(firstPagePlans[0]?.id).not.toBe(secondPagePlans[0]?.id);
     expect(new Set([firstPagePlans[0]?.id, secondPagePlans[0]?.id])).toEqual(
-      new Set([activeA.id, activeB.id]),
+      new Set([inactiveA.id, inactiveB.id]),
     );
 
-    expect(inactivePage.headers["x-total-count"]).toBe("1");
-    expect(inactivePlans).toHaveLength(1);
-    expect(inactivePlans[0]?.id).toBe(inactive.id);
+    expect(activePage.headers["x-total-count"]).toBe("1");
+    expect(activePlans).toHaveLength(1);
+    expect(activePlans[0]?.id).toBe(active.id);
   });
 
   it("busca e atualiza um plano", async () => {

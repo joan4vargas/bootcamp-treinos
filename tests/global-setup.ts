@@ -8,6 +8,8 @@ import { PrismaClient } from "../src/generated/prisma/client.js";
 import { adminDatabaseUrl, testDatabaseName, testDatabaseUrl } from "./env.js";
 
 const ensureTestDatabase = async () => {
+  if (process.env.SKIP_CREATE_TEST_DB === "1") return;
+
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: adminDatabaseUrl }),
   });
@@ -32,7 +34,7 @@ const ensureTestDatabase = async () => {
 export default async () => {
   await ensureTestDatabase();
 
-  execSync("pnpm exec prisma migrate deploy", {
+  execSync("npx prisma migrate deploy", {
     cwd: process.cwd(),
     env: {
       ...process.env,
